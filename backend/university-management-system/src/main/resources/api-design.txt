@@ -1,0 +1,88 @@
+=================================================================
+UNIVERSITY MANAGEMENT SYSTEM - REST API DESIGN (v1.0)
+Base URL: /api/v1
+Auth Header: Authorization: Bearer <JWT_TOKEN>
+=================================================================
+
+-----------------------------------------------------------------
+1. AUTHENTICATION & PROFILE (/auth)
+-----------------------------------------------------------------
+[POST] /api/v1/auth/login
+  - Access: Public
+  - Body: { "email": "...", "password": "..." }
+  - Response (200): { "token": "...", "role": "ADMIN|INSTRUCTOR|STUDENT", "userId": "uuid" }
+
+[GET]  /api/v1/auth/me
+  - Access: Authenticated (Any Role)
+  - Response (200): Current logged-in user details
+
+[PATCH] /api/v1/auth/change-password
+  - Access: Authenticated (Any Role)
+  - Body: { "oldPassword": "...", "newPassword": "..." }
+
+-----------------------------------------------------------------
+2. ADMIN - USER MANAGEMENT (/admin/users)
+-----------------------------------------------------------------
+[POST] /api/v1/admin/students
+  - Access: ADMIN
+  - Body: { "email", "password", "fullName", "phoneNumber", "studentNumber", "academicLevel", "departmentId" }
+  - Response (201): Created Student DTO
+
+[POST] /api/v1/admin/instructors
+  - Access: ADMIN
+  - Body: { "email", "password", "fullName", "phoneNumber", "employeeNumber", "academicTitle", "departmentId" }
+  - Response (201): Created Instructor DTO
+
+[GET]  /api/v1/admin/users?role=STUDENT&page=0&size=10
+  - Access: ADMIN
+  - Response (200): Paginated list of users
+
+[PATCH] /api/v1/admin/users/{id}/status
+  - Access: ADMIN
+  - Body: { "isActive": false }  (Soft Delete / Reactivate)
+
+-----------------------------------------------------------------
+3. DEPARTMENTS & SEMESTERS (/departments, /semesters)
+-----------------------------------------------------------------
+[POST] /api/v1/departments               (Access: ADMIN) - Create department
+[GET]  /api/v1/departments               (Access: Authenticated) - List active departments
+[PUT]  /api/v1/departments/{id}          (Access: ADMIN) - Update department
+
+[POST] /api/v1/semesters                 (Access: ADMIN) - Create semester
+[GET]  /api/v1/semesters                 (Access: Authenticated) - List semesters
+[PATCH] /api/v1/semesters/{id}/activate  (Access: ADMIN) - Set current active semester
+
+-----------------------------------------------------------------
+4. COURSES & SCHEDULES (/courses)
+-----------------------------------------------------------------
+[POST] /api/v1/courses                   (Access: ADMIN) - Create course (with prerequisiteId, departmentId)
+[GET]  /api/v1/courses?departmentId=...  (Access: Authenticated) - Browse/filter courses
+[GET]  /api/v1/courses/{id}              (Access: Authenticated) - Course details + schedules
+[PUT]  /api/v1/courses/{id}              (Access: ADMIN) - Update course info/capacity
+[PATCH] /api/v1/courses/{id}/assign-instructor (Access: ADMIN) - Body: { "instructorId": "uuid" }
+
+[POST] /api/v1/courses/{courseId}/schedules    (Access: ADMIN) - Add lecture slot (day, startTime, endTime, room)
+[DELETE] /api/v1/courses/schedules/{scheduleId}(Access: ADMIN) - Remove lecture slot
+
+-----------------------------------------------------------------
+5. ENROLLMENTS & GRADES (/enrollments)
+-----------------------------------------------------------------
+[POST] /api/v1/enrollments
+  - Access: STUDENT
+  - Body: { "courseId": "uuid", "semesterId": "uuid" }
+  - Rules: Checks active semester, maxCapacity, prerequisite completed, no schedule time conflict, no duplicate enrollment.
+
+[PATCH] /api/v1/enrollments/{id}/drop
+  - Access: STUDENT
+  - Rules: Changes status from ENROLLED -> DROPPED
+
+[GET]  /api/v1/enrollments/my-courses?semesterId=...
+  - Access: STUDENT (Current & past registered courses + grades + GPA)
+
+[GET]  /api/v1/courses/{courseId}/enrollments?semesterId=...
+  - Access: INSTRUCTOR / ADMIN (List of enrolled students in a course)
+
+[PATCH] /api/v1/enrollments/{id}/grade
+  - Access: INSTRUCTOR (must be assigned to that course)
+  - Body: { "numericGrade": 88.5 }
+  - Rules: Auto-calculates letterGrade & gradePoints, marks status COMPLETED, recalculates student cumulativeGpa.
