@@ -1,5 +1,13 @@
 # 🎓 University Management System
 
+![Java](https://img.shields.io/badge/Java-21+-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Layered%20Architecture-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Security](https://img.shields.io/badge/Security-JWT%20%7C%20RBAC-800080?style=flat-square&logo=jsonwebtokens&logoColor=white)
+![Architecture](https://img.shields.io/badge/Data%20Access-JPQL%20%7C%20%40EntityGraph-007ACC?style=flat-square)
+
+
 A full-stack **University Management System** built with **Java, Spring Boot, PostgreSQL, and React (Vite)**. It streamlines core academic workflows for **Students**, **Instructors**, and **Admins**—featuring smart prerequisite-based course filtering, conflict-free enrollment validation, grading, and automated Cumulative GPA (CGPA) calculation.
 
 ---
